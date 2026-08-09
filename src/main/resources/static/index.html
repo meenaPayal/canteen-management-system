@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Campus Canteen – Order your favourite food from your college canteen. Fast delivery, hot food, great prices!"/>
+  <title>Campus Canteen 🍽️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ════════ NAVBAR ════════ -->
+<header class="navbar" id="navbar">
+  <div class="nav-left">
+    <div class="nav-brand">
+      <span class="brand-logo">🍽️</span>
+      <div>
+        <div class="brand-name">Campus Canteen</div>
+        <div class="brand-location" onclick="showLocationModal()">
+          📍 College Main Block <span class="chevron">▾</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-center">
+    <div class="nav-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="navSearch" placeholder="Search for dosa, chai, biryani…" oninput="onNavSearch()"/>
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <button class="nav-tab" id="navHome"  onclick="goHome()">🏠 Home</button>
+    <button class="nav-tab" id="navOrders" onclick="showView('orders')">📋 Orders</button>
+    <button class="nav-tab admin-tab" id="navAdmin" onclick="showView('admin')">⚙️ Admin</button>
+    <button class="cart-btn" id="cartBtn" onclick="toggleCart()">
+      🛒 Cart
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ════════ TOAST ════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════════════════════════════════════
+     HOME VIEW
+════════════════════════════════════ -->
+<div class="view" id="viewHome">
+
+  <!-- HERO BANNER -->
+  <div class="hero-banner">
+    <div class="hero-content">
+      <div class="hero-badge">🔥 Hot & Fresh Today</div>
+      <h1 class="hero-title">Hungry? <br/>We've got you <span class="hero-accent">covered!</span></h1>
+      <p class="hero-sub">Order from your college canteen – ready in 10-15 mins</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>20+</strong><span>Dishes</span></div>
+        <div class="hero-stat"><strong>10 min</strong><span>Delivery</span></div>
+        <div class="hero-stat"><strong>4.8★</strong><span>Rating</span></div>
+      </div>
+    </div>
+    <div class="hero-image">🍛</div>
+  </div>
+
+  <!-- OFFERS STRIP -->
+  <div class="offers-strip">
+    <div class="offer-card">🎉 <strong>STUDENT50</strong> – 50% off on first order</div>
+    <div class="offer-card">🍟 Buy 2 Snacks Get 1 Free</div>
+    <div class="offer-card">☕ Free beverage on orders above ₹100</div>
+    <div class="offer-card">🎉 <strong>STUDENT50</strong> – 50% off on first order</div>
+    <div class="offer-card">🍟 Buy 2 Snacks Get 1 Free</div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <section class="section">
+    <h2 class="section-title">Browse by Category</h2>
+    <div class="categories-grid">
+      <button class="cat-card active" id="cat-ALL" onclick="filterCat('ALL')">
+        <span class="cat-emoji">🍽️</span><span class="cat-name">All</span>
+      </button>
+      <button class="cat-card" id="cat-BREAKFAST" onclick="filterCat('BREAKFAST')">
+        <span class="cat-emoji">🌅</span><span class="cat-name">Breakfast</span>
+      </button>
+      <button class="cat-card" id="cat-LUNCH" onclick="filterCat('LUNCH')">
+        <span class="cat-emoji">🍱</span><span class="cat-name">Lunch</span>
+      </button>
+      <button class="cat-card" id="cat-SNACKS" onclick="filterCat('SNACKS')">
+        <span class="cat-emoji">🍟</span><span class="cat-name">Snacks</span>
+      </button>
+      <button class="cat-card" id="cat-BEVERAGES" onclick="filterCat('BEVERAGES')">
+        <span class="cat-emoji">☕</span><span class="cat-name">Beverages</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title" id="menuSectionTitle">All Items</h2>
+      <div class="sort-bar">
+        <select id="sortSelect" onchange="sortMenu()" class="sort-select">
+          <option value="default">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════
+     ORDERS VIEW
+════════════════════════════════════ -->
+<div class="view hidden" id="viewOrders">
+  <div class="page-wrap">
+    <h2 class="page-title">📋 My Orders</h2>
+    <div id="ordersList" class="orders-list"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ADMIN VIEW
+════════════════════════════════════ -->
+<div class="view hidden" id="viewAdmin">
+  <div class="page-wrap">
+    <div class="page-title-row">
+      <h2 class="page-title">⚙️ Admin Panel</h2>
+      <button class="btn-primary" onclick="openAddModal()">+ Add Item</button>
+    </div>
+
+    <!-- Admin tabs -->
+    <div class="admin-tabs">
+      <button class="admin-tab-btn active" id="aTabMenu"   onclick="adminSwitch('menu')">🍽️ Menu Items</button>
+      <button class="admin-tab-btn"        id="aTabOrders" onclick="adminSwitch('orders')">🧾 All Orders</button>
+    </div>
+
+    <!-- Menu management -->
+    <div id="adminMenuSec">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Item</th><th>Category</th><th>Price</th><th>Rating</th><th>Available</th><th>Actions</th></tr></thead>
+          <tbody id="adminMenuTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Orders management -->
+    <div id="adminOrdersSec" class="hidden">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Token</th><th>Student</th><th>Items</th><th>Total</th><th>Time</th><th>Status</th><th>Update</th></tr></thead>
+          <tbody id="adminOrdersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     CART DRAWER
+════════════════════════════════════ -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="drawer-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <!-- items -->
+  </div>
+  <div class="cart-footer" id="cartFooter"></div>
+</div>
+
+<!-- ════════════════════════════════════
+     CHECKOUT MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="checkoutOverlay">
+  <div class="modal checkout-modal">
+    <div class="modal-hdr">
+      <h3>📦 Checkout</h3>
+      <button class="modal-close" onclick="closeCheckout()">✕</button>
+    </div>
+    <div class="modal-bdy">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="chkName" placeholder="e.g. Priya Sharma"/>
+      </div>
+      <div class="form-group">
+        <label>College Email</label>
+        <input type="email" id="chkEmail" placeholder="priya@college.edu"/>
+      </div>
+      <div class="form-group">
+        <label>Delivery Location</label>
+        <select id="chkLocation">
+          <option>Main Block – Ground Floor</option>
+          <option>Library Reading Room</option>
+          <option>Computer Lab – Block B</option>
+          <option>Seminar Hall</option>
+          <option>College Hostel – Room</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <div class="payment-options">
+          <label class="pay-opt active" id="payUPI">
+            <input type="radio" name="pay" value="UPI" checked onchange="setPayment(this)"/> 📱 UPI
+          </label>
+          <label class="pay-opt" id="payCash">
+            <input type="radio" name="pay" value="Cash" onchange="setPayment(this)"/> 💵 Cash on Delivery
+          </label>
+          <label class="pay-opt" id="payCard">
+            <input type="radio" name="pay" value="Card" onchange="setPayment(this)"/> 💳 Card
+          </label>
+        </div>
+      </div>
+      <div class="checkout-summary" id="checkoutSummary"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-ghost" onclick="closeCheckout()">Back to Cart</button>
+      <button class="btn-primary" onclick="placeOrder()">Place Order 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ORDER SUCCESS MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="successOverlay">
+  <div class="modal success-modal">
+    <div class="success-anim">✅</div>
+    <h2>Order Placed!</h2>
+    <p class="success-sub">Your food is being prepared</p>
+    <div class="success-token" id="successToken"></div>
+    <div class="eta-box">
+      <span>🕐 Estimated Delivery</span>
+      <strong id="etaTime">10–15 minutes</strong>
+    </div>
+    <div class="success-actions">
+      <button class="btn-ghost" onclick="closeSuccess()">Continue Shopping</button>
+      <button class="btn-primary" onclick="trackMyOrder()">Track Order 📍</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ORDER TRACKING MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="trackOverlay">
+  <div class="modal track-modal">
+    <div class="modal-hdr">
+      <h3>📍 Live Order Tracking</h3>
+      <button class="modal-close" onclick="closeTrack()">✕</button>
+    </div>
+    <div class="modal-bdy">
+      <div class="track-token-display" id="trackTokenDisplay"></div>
+      <div class="track-eta" id="trackEta"></div>
+
+      <!-- animated stepper -->
+      <div class="stepper">
+        <div class="step" id="step-0">
+          <div class="step-icon">📝</div>
+          <div class="step-label">Order Placed</div>
+        </div>
+        <div class="step-line" id="line-0"></div>
+        <div class="step" id="step-1">
+          <div class="step-icon">👨‍🍳</div>
+          <div class="step-label">Preparing</div>
+        </div>
+        <div class="step-line" id="line-1"></div>
+        <div class="step" id="step-2">
+          <div class="step-icon">🍽️</div>
+          <div class="step-label">Ready</div>
+        </div>
+        <div class="step-line" id="line-2"></div>
+        <div class="step" id="step-3">
+          <div class="step-icon">🏃</div>
+          <div class="step-label">Out for Delivery</div>
+        </div>
+        <div class="step-line" id="line-3"></div>
+        <div class="step" id="step-4">
+          <div class="step-icon">🎉</div>
+          <div class="step-label">Delivered!</div>
+        </div>
+      </div>
+
+      <div class="track-items-list" id="trackItemsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ADD/EDIT MENU ITEM MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="itemModalOverlay" onclick="closeItemModal(event)">
+  <div class="modal item-modal">
+    <div class="modal-hdr">
+      <h3 id="itemModalTitle">Add Item</h3>
+      <button class="modal-close" onclick="closeItemModal()">✕</button>
+    </div>
+    <div class="modal-bdy">
+      <input type="hidden" id="editId"/>
+      <div class="form-group"><label>Name</label><input type="text" id="iName" placeholder="e.g. Masala Dosa"/></div>
+      <div class="form-group"><label>Description</label><input type="text" id="iDesc" placeholder="Short description…"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Price (₹)</label><input type="number" id="iPrice" min="0" step="0.5" placeholder="0"/></div>
+        <div class="form-group"><label>Category</label>
+          <select id="iCat">
+            <option value="BREAKFAST">🌅 Breakfast</option>
+            <option value="LUNCH">🍱 Lunch</option>
+            <option value="SNACKS">🍟 Snacks</option>
+            <option value="BEVERAGES">☕ Beverages</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Rating (1-5)</label><input type="number" id="iRating" min="1" max="5" step="0.1" placeholder="4.5"/></div>
+        <div class="form-group"><label>Emoji</label><input type="text" id="iEmoji" placeholder="🍛"/></div>
+      </div>
+      <div class="form-group">
+        <label class="check-label"><input type="checkbox" id="iAvail" checked/> Available</label>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-ghost" onclick="closeItemModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveItem()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
